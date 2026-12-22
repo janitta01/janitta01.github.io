@@ -787,17 +787,12 @@ footer{background:var(--sage-900);color:var(--sage-200);padding:56px 0 28px}
 <p class="lead">从基础概念、精油图鉴和安全使用开始，再进入配方阅读与自选搭配。把零散资料整理成一条可以反复学习、查阅和练习的路径。</p>
 <div class="cta"><a class="btn btn-p" href="#path">开始学习</a><a class="btn btn-s" href="directory.html">查看精油图鉴</a></div>
     </div>
-    <div class="hero-card">
-      <div class="hc-h">今日处方 · 紧张性消化不良</div>
-      <div class="hc-s">紧张性消化不良 · 腹胀</div>
-      <div class="rx-line">
-        <span class="rx-dot">生姜 <b>2</b>滴</span><span class="rx-dot">罗勒 <b>2</b>滴</span><span class="rx-dot">甜橙 <b>4</b>滴</span>
-      </div>
-      <div class="rx-line"><span class="rx-dot">基础油 <b>10</b>ml</span><span class="rx-dot">腹部 <b>顺时针</b>按摩</span></div>
-      <div class="note"><b style="color:var(--sage-700)">配方思路</b><br>
-        甜橙：促进胃肠蠕动（主油）<br>
-        罗勒：安抚紧张情绪（辅油）<br>
-        生姜：温暖胃部、舒缓寒凉感（修饰油）</div>
+    <div class="hero-card" id="todayFormula" aria-live="polite">
+      <div class="hc-h" id="todayTitle">今日处方</div>
+      <div class="hc-s" id="todaySubtitle"></div>
+      <div class="rx-line" id="todayOils"></div>
+      <div class="rx-line" id="todayMethod"></div>
+      <div class="note" id="todayRationale"></div>
     </div>
   </div>
 <div class="stats"><div class="stat"><div class="n">01</div><div class="l">先学基础</div></div><div class="stat"><div class="n">02</div><div class="l">认识精油</div></div><div class="stat"><div class="n">03</div><div class="l">阅读配方</div></div><div class="stat"><div class="n">04</div><div class="l">练习搭配</div></div></div>
@@ -964,6 +959,27 @@ function secSpy(ids){
   window.addEventListener('scroll',()=>{let cur=ids[0];secs.forEach(s=>{if(s.getBoundingClientRect().top<=150)cur=s.id;});
     $$('.secnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));},{passive:true});
 }
+
+/* 首页按本地日期轮换；同一天无论刷新多少次都显示同一张卡片。 */
+const TODAY_FORMULAS=[
+  {name:'紧张性消化不良',sub:'紧张性消化不良 · 腹胀',oils:[['生姜','2'],['罗勒','2'],['甜橙','4']],method:[['基础油','10 ml'],['腹部','顺时针按摩']],idea:['甜橙：促进胃肠蠕动（主油）','罗勒：安抚紧张情绪（辅油）','生姜：温暖胃部、舒缓寒凉感（修饰油）']},
+  {name:'午后清透提神',sub:'注意力涣散 · 空间扩香',oils:[['山香','2'],['佛手柑','2'],['雪松或丝柏','1']],method:[['使用方式','扩香'],['建议时段','午后']],idea:['山香：带来清新草本气息（主油）','佛手柑：补充明亮、轻快的香气（辅油）','雪松或丝柏：让香气更沉稳、有层次（修饰油）']},
+  {name:'晚间放松香气',sub:'睡前扩香练习',oils:[['甜橙','4'],['薰衣草','2'],['北非雪松','1']],method:[['使用方式','扩香'],['建议时段','睡前']],idea:['甜橙：营造明亮柔和的开场（主油）','薰衣草：让花香调更柔和、安稳（辅油）','北非雪松：补足温暖木质底调（修饰油）']},
+  {name:'专注香气练习',sub:'学习或工作前 · 空间扩香',oils:[['柠檬','3'],['迷迭香','3']],method:[['使用方式','扩香'],['建议时段','开始前']],idea:['柠檬：带来清爽明亮的前调（主油）','迷迭香：加入草本感，丰富香气层次（辅油）','两支精油即可完成一张简洁的练习配方。']},
+  {name:'旅行香气练习',sub:'旅途中 · 空间扩香',oils:[['葡萄柚','4'],['北非雪松','2']],method:[['使用方式','扩香'],['香气方向','果香与木质']],idea:['葡萄柚：提供清新、有活力的果香开场（主油）','北非雪松：带来稳定、干燥的木质底色（辅油）','用两种香气练习前调与基调的搭配。']}
+];
+function renderTodayFormula(){
+  const now=new Date();
+  const day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  const f=TODAY_FORMULAS[day%TODAY_FORMULAS.length];
+  const pills=list=>list.map(([label,value])=>`<span class="rx-dot">${esc(label)} <b>${esc(value)}</b></span>`).join('');
+  $('#todayTitle').textContent=`今日处方 · ${f.name}`;
+  $('#todaySubtitle').textContent=f.sub;
+  $('#todayOils').innerHTML=pills(f.oils.map(([name,drops])=>[name,`${drops}滴`]));
+  $('#todayMethod').innerHTML=pills(f.method);
+  $('#todayRationale').innerHTML=`<b style="color:var(--sage-700)">配方思路</b><br>${f.idea.map(esc).join('<br>')}`;
+}
+renderTodayFormula();
 </script>
 <script>
 if($('#mChem')){
